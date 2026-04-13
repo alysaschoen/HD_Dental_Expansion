@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydrodog HDHQ — Omaha Feasibility Study</title>
+    
+    <!-- Hydrodog Brand Fonts -->
+    <link rel="stylesheet" href="https://use.typekit.net/gfi2gkl.css">
+    
+    <!-- Tailwind CSS for structural grid support -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --dark-green:  #3c4e39;
+            --mid-green:   #94a582;
+            --light-lime:  #e7efb9;
+            --dark-navy:   #253d4e;
+            --warm-gray:   #d6d2c4;
+            --cream:       #f4f2ec;
+            --charcoal:    #2d2a29;
+            --white:       #ffffff;
+            --serif:       "new-spirit", Georgia, serif;
+            --serif-cond:  "new-spirit-condensed", Georgia, serif;
+            --sans:        "dm-sans", Arial, sans-serif;
+            --mono:        "nitti-typewriter-normal", "Courier New", monospace;
+            --track-tight: -0.05em;
+            --track-open:   0.1em;
+            --max: 1000px;
+            --pad: clamp(1.25rem, 4vw, 2.5rem);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { 
+            background: var(--cream); 
+            color: var(--charcoal); 
+            font-family: var(--sans); 
+            font-size: 16px; 
+            line-height: 1.65; 
+            -webkit-font-smoothing: antialiased; 
+        }
+        
+        .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+
+        /* COVER */
+        .cover { background: var(--dark-green); padding: 5rem var(--pad) 4.5rem; position: relative; overflow: hidden; }
+        .cover-ghost { font-family: var(--serif); font-weight: 400; font-size: clamp(16rem, 40vw, 28rem); letter-spacing: var(--track-tight); color: rgba(255,255,255,0.04); position: absolute; right: -3rem; bottom: -4rem; line-height: 1; pointer-events: none; user-select: none; }
+        .cover-inner { max-width: var(--max); margin: 0 auto; position: relative; z-index: 1; }
+        .cover-eyebrow { font-family: var(--mono); font-size: 0.65rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--mid-green); margin-bottom: 1.5rem; }
+        .cover-logo { font-family: var(--serif); font-weight: 400; font-size: clamp(3.5rem, 11vw, 6.5rem); letter-spacing: var(--track-tight); color: var(--cream); line-height: 0.92; margin-bottom: 0.6rem; }
+        .cover-subtitle { font-family: var(--serif-cond); font-weight: 500; font-size: clamp(1rem, 3vw, 1.4rem); letter-spacing: var(--track-tight); color: var(--light-lime); margin-bottom: 2.5rem; }
+        .cover-pills { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .pill { font-family: var(--mono); font-size: 0.6rem; letter-spacing: var(--track-open); text-transform: uppercase; background: rgba(231,239,185,0.15); border: 1px solid rgba(231,239,185,0.3); color: var(--light-lime); padding: 0.35rem 0.9rem; border-radius: 100px; }
+
+        /* TOP NAV */
+        .topnav { position: sticky; top: 0; z-index: 200; background: var(--dark-green); border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .topnav-inner { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); display: flex; align-items: center; height: 40px; gap: 1rem; }
+        .tnav-cell { font-family: var(--mono); font-size: 0.55rem; letter-spacing: var(--track-open); text-transform: uppercase; color: rgba(255,255,255,0.45); padding-right: 1rem; border-right: 1px solid rgba(255,255,255,0.15); white-space: nowrap; }
+        .tnav-cell.hl { color: var(--light-lime); }
+        .tnav-h { margin-left: auto; font-family: var(--serif); font-weight: 400; font-size: 1rem; letter-spacing: var(--track-tight); color: var(--cream); }
+
+        /* SECTION TABS */
+        .sec-tabs { position: sticky; top: 40px; z-index: 190; background: var(--white); border-bottom: 1px solid var(--warm-gray); overflow-x: auto; scrollbar-width: none; }
+        .sec-tabs::-webkit-scrollbar { display: none; }
+        .sec-tabs-inner { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); display: flex; }
+        .tab { font-family: var(--mono); font-size: 0.58rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--charcoal); opacity: 0.45; padding: 0.8rem 1.1rem; border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; cursor: pointer; transition: opacity 0.18s, border-color 0.18s, color 0.18s; }
+        .tab:hover { opacity: 0.75; }
+        .tab.active { opacity: 1; color: var(--dark-navy); border-bottom-color: var(--dark-navy); }
+
+        /* PART HEADER (BROKER THEME) */
+        .part-head { background: var(--dark-navy); padding: 3rem var(--pad) 2.75rem; }
+        .part-head-inner { max-width: var(--max); margin: 0 auto; }
+        .part-num { font-family: var(--mono); font-size: 0.6rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--mid-green); margin-bottom: 0.4rem; }
+        .part-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: var(--track-tight); color: var(--cream); line-height: 1.0; }
+        .part-desc { font-family: var(--sans); font-size: 0.9rem; color: rgba(244,242,236,0.8); margin-top: 0.65rem; max-width: 660px; line-height: 1.6; }
+
+        /* CONTENT */
+        .section { padding: 3.5rem 0; }
+        h2 { font-family: var(--serif); font-weight: 400; font-size: 1.7rem; letter-spacing: var(--track-tight); color: var(--dark-navy); margin-bottom: 0.75rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--mid-green); margin-top: 0; }
+        h3 { font-family: var(--mono); font-size: 0.6rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--dark-navy); margin-top: 1.75rem; margin-bottom: 0.5rem; font-weight: 700;}
+        p { font-size: 0.95rem; color: var(--charcoal); max-width: 760px; margin-bottom: 1.2rem; line-height: 1.7; }
+        
+        /* DATA PRESENTATION (BROKER FOCUS) */
+        .data-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0; }
+        .data-card { background: var(--white); border: 1px solid var(--warm-gray); border-radius: 6px; padding: 1.5rem; border-top: 3px solid var(--dark-navy); }
+        .data-label { font-family: var(--mono); font-size: 0.55rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--mid-green); margin-bottom: 0.5rem; }
+        .data-value { font-family: var(--serif); font-weight: 400; font-size: 2.5rem; letter-spacing: var(--track-tight); color: var(--dark-navy); line-height: 1; }
+        .data-desc { font-size: 0.75rem; color: var(--charcoal); opacity: 0.7; margin-top: 0.5rem; line-height: 1.4; }
+
+        /* COMPARE TABLE */
+        .compare-wrap { overflow-x: auto; margin: 2rem 0; }
+        .compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 600px; border: 1px solid var(--warm-gray); border-radius: 8px; overflow: hidden; }
+        .compare-table th { font-family: var(--mono); font-size: 0.6rem; letter-spacing: var(--track-open); text-transform: uppercase; padding: 1rem; text-align: left; background: var(--dark-navy); color: var(--cream); white-space: nowrap; }
+        .compare-table th.lime { color: var(--light-lime); }
+        .compare-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--warm-gray); vertical-align: top; color: var(--charcoal); line-height: 1.5; }
+        .compare-table tr:last-child td { border-bottom: none; }
+        .compare-table td:first-child { font-family: var(--mono); font-size: 0.6rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--dark-navy); background: var(--cream); white-space: nowrap; width: 25%; }
+        .compare-table tr:nth-child(even) td:not(:first-child) { background: #faf9f6; }
+        .compare-table tr:nth-child(odd) td:not(:first-child) { background: var(--white); }
+
+        /* LISTS */
+        .rules { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0 1.5rem; }
+        .rules li { font-size: 0.9rem; padding-left: 1.4rem; position: relative; color: var(--charcoal); line-height: 1.55; }
+        .rules li::before { content: '–'; position: absolute; left: 0; color: var(--dark-navy); font-weight: 700; }
+
+        /* CHART CONTAINER */
+        .chart-box { background: var(--white); border: 1px solid var(--warm-gray); border-radius: 6px; padding: 1.5rem; margin-bottom: 2rem; }
+        .chart-container { position: relative; width: 100%; max-width: 100%; margin: 0 auto; height: 320px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 380px; } }
+
+        /* CALLOUT BLOCK */
+        .voice-ex { background: var(--cream); border-left: 3px solid var(--dark-navy); padding: 1.25rem 1.5rem; font-family: var(--serif); font-weight: 400; font-size: 1.1rem; letter-spacing: var(--track-tight); color: var(--dark-navy); margin: 2rem 0; border-radius: 0 6px 6px 0; }
+        
+        /* CLOSING */
+        .closing-slide { background: var(--light-lime); padding: 4rem var(--pad); text-align: center; border-bottom: 8px solid var(--dark-green); }
+        .closing-title { font-family: var(--serif); font-size: 3rem; color: var(--dark-green); letter-spacing: var(--track-tight); line-height: 1.1; margin-bottom: 1rem; }
+        .closing-contact { display: inline-block; background: var(--dark-green); color: var(--cream); font-family: var(--mono); font-size: 0.7rem; letter-spacing: var(--track-open); text-transform: uppercase; padding: 0.75rem 1.5rem; border-radius: 4px; margin-top: 1.5rem; }
+
+        /* FOOTER */
+        footer { background: var(--dark-green); padding: 2rem var(--pad); text-align: center; }
+        footer p { font-family: var(--mono); font-size: 0.58rem; letter-spacing: var(--track-open); text-transform: uppercase; color: var(--mid-green); margin: 0; }
+    </style>
+</head>
+<body>
+
+<!-- COVER: Broker-Facing Register -->
+<div class="cover">
+    <div class="cover-ghost">h</div>
+    <div class="cover-inner">
+        <div class="cover-eyebrow">Hydrodog HDHQ · 2026 · Internal Reference</div>
+        <div class="cover-logo">hydrodog</div>
+        <div class="cover-subtitle">FDD Item 19 Supplement: Omaha Feasibility Study</div>
+        <div class="cover-pills">
+            <span class="pill">Broker-Facing</span>
+            <span class="pill">Financial Performance</span>
+            <span class="pill">Controlled Economics</span>
+        </div>
+    </div>
+</div>
+
+<!-- TOP NAV: Structural Consistency -->
+<div class="topnav">
+    <div class="topnav-inner">
+        <span class="tnav-cell">2026</span>
+        <span class="tnav-cell hl">Unit Economics</span>
+        <span class="tnav-cell">Service Expansion</span>
+        <span class="tnav-h">h</span>
+    </div>
+</div>
+
+<!-- SECTION TABS -->
+<div class="sec-tabs">
+    <div class="sec-tabs-inner">
+        <button class="tab active" data-target="part1">01 · Market Demand</button>
+        <button class="tab" data-target="part2">02 · Financial Impact</button>
+        <button class="tab" data-target="part3">03 · Pricing Strategy</button>
+        <button class="tab" data-target="part4">04 · Legal Structure</button>
+    </div>
+</div>
+
+<!-- ══ PART 1: MARKET DEMAND ══ -->
+<div id="part1">
+    <div class="part-head">
+        <div class="part-head-inner">
+            <div class="part-num">Part 01</div>
+            <div class="part-title">Market Validation: Omaha, NE</div>
+            <div class="part-desc">Demographics, wait times, and the addressable preventative care gap. Structure protects performance. Performance supports expansion.</div>
+        </div>
+    </div>
+    <div class="wrap">
+        <div class="section">
+            <h2>Addressable Market Profile</h2>
+            <p>
+                The Omaha-Council Bluffs MSA demonstrates exceptional fundamentals for premium service integration. 
+                Focusing strictly on data and density, high-income ZCTAs present a significant baseline for recurring 
+                cosmetic wellness services. The existing supply of clinical care is deeply constrained, creating a 
+                structural opening for Hydrodog operators.
+            </p>
+
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="data-label">Omaha-Council Bluffs MSA</div>
+                    <div class="data-value">252,000</div>
+                    <div class="data-desc">Total estimated dog population.</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-label">Target ZCTA HH Income</div>
+                    <div class="data-value">$105k+</div>
+                    <div class="data-desc">Median household income in core operating zones (e.g., 68130, 68154).</div>
+                </div>
+                <div class="data-card">
+                    <div class="data-label">Clinical Backlog</div>
+                    <div class="data-value">4–6 Wks</div>
+                    <div class="data-desc">Average veterinary lead time for anesthetic procedures.</div>
+                </div>
+            </div>
+
+            <div class="chart-box mt-8">
+                <h3>Current Local Service Distribution</h3>
+                <p class="text-sm opacity-80 mb-6">Evaluating the gap between expensive clinical scaling and basic groomer brushing.</p>
+                <div class="chart-container" style="max-width: 500px;">
+                    <canvas id="marketShareChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="voice-ex">
+                "The market's moving. The data shows a 75% uncaptured segment waiting for an accessible, professional middle-tier."
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══ PART 2: FINANCIAL PROJECTIONS ══ -->
+<div id="part2">
+    <div class="part-head">
+        <div class="part-head-inner">
+            <div class="part-num">Part 02</div>
+            <div class="part-title">Unit Economics & ROI</div>
+            <div class="part-desc">Modeling the revenue impact of Cosmetic Ultrasonic Biofilm Disruption on standard route throughput. Let's look at the numbers.</div>
+        </div>
+    </div>
+    <div class="wrap">
+        <div class="section">
+            <h2>Throughput & Profitability Modeling</h2>
+            <p>
+                Adding ultrasonic hygiene is not just a service—it is a lever to aggressively increase revenue-per-minute 
+                without extending driveway time significantly. An initial $1,200 capital expenditure is rapidly amortized 
+                against high-margin yields.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="chart-box m-0">
+                    <h3>Revenue per Minute ($)</h3>
+                    <div class="chart-container h-[260px] md:h-[300px]">
+                        <canvas id="roiChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="data-grid m-0" style="grid-template-columns: 1fr;">
+                    <div class="data-card">
+                        <div class="data-label">Target Route Adoption</div>
+                        <div class="data-value">40%</div>
+                        <div class="data-desc">Equates to 2 out of 5 dogs per daily standard route.</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Gross Margin Yield</div>
+                        <div class="data-value">88%</div>
+                        <div class="data-desc">Net of $5/dog enzymatic consumables. Capital equipment amortized by month 2.</div>
+                    </div>
+                    <div class="data-card">
+                        <div class="data-label">Projected Annual Gross Add</div>
+                        <div class="data-value">$31,200</div>
+                        <div class="data-desc">Based on 240 operational days per single vehicle unit.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <h3>12-Month Pro-Forma (Single Unit Adoption)</h3>
+                <p class="text-sm opacity-80 mb-6">Modeled growth scaling from 10% adoption in Month 1 to stabilized 40% adoption by Month 11.</p>
+                <div class="chart-container">
+                    <canvas id="proformaChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══ PART 3: PRICING STRATEGY ══ -->
+<div id="part3">
+    <div class="part-head">
+        <div class="part-head-inner">
+            <div class="part-num">Part 03</div>
+            <div class="part-title">Structured Pricing Architecture</div>
+            <div class="part-desc">Establishing a disciplined pricing model that protects the brand's premium positioning while undercutting clinical costs.</div>
+        </div>
+    </div>
+    <div class="wrap">
+        <div class="section">
+            <h2>The Value Gap Model</h2>
+            <p>
+                To drive conversion on the driveway, the pricing architecture provides three clear tiers. 
+                The core $65 service creates a compelling contrast to veterinary anesthesia costs (averaging $550+), 
+                positioning Hydrodog as the rational, recurring preventative choice.
+            </p>
+
+            <div class="compare-wrap">
+                <table class="compare-table">
+                    <thead>
+                        <tr>
+                            <th>Service Category</th>
+                            <th class="lime">Tier 1: Refresh</th>
+                            <th class="lime">Tier 2: Bio-Disruption</th>
+                            <th class="lime">Tier 3: Deep Wellness</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Add-On Price Point</td>
+                            <td><strong style="font-size: 1.1rem;">$15</strong></td>
+                            <td><strong style="font-size: 1.1rem; color: var(--dark-green);"> $65</strong> <br><span class="text-xs opacity-70">Target Standard</span></td>
+                            <td><strong style="font-size: 1.1rem;">$95</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Required Route Time</td>
+                            <td>+ 0 Minutes</td>
+                            <td>+ 15 Minutes</td>
+                            <td>+ 25 Minutes</td>
+                        </tr>
+                        <tr>
+                            <td>Core Application</td>
+                            <td>Fresh breath enzymatic spray and superficial plaque wipe.</td>
+                            <td>15-min vibration-free ultrasonic wand application + enzymatic plaque gel.</td>
+                            <td>Extended dwell time, tartar softening complex, and comprehensive polishing.</td>
+                        </tr>
+                        <tr>
+                            <td>Take-Home Asset</td>
+                            <td>None</td>
+                            <td>None</td>
+                            <td>30-day maintenance kit included.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="chart-box">
+                <h3>Omaha Market Price Positioning ($)</h3>
+                <div class="chart-container h-[220px]">
+                    <canvas id="valueGapChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ══ PART 4: LEGAL FRAMEWORK ══ -->
+<div id="part4">
+    <div class="part-head">
+        <div class="part-head-inner">
+            <div class="part-num">Part 04</div>
+            <div class="part-title">Compliance & FDD Representation</div>
+            <div class="part-desc">Strict adherence to state veterinary statutes and Item 19 disclosure guidelines.</div>
+        </div>
+    </div>
+    <div class="wrap">
+        <div class="section">
+            <h2>Statutory Controls (Nebraska Focus)</h2>
+            <p>
+                Franchise development and marketing must maintain rigorous linguistic boundaries to ensure operations 
+                remain outside the legal definition of veterinary medicine. 
+            </p>
+
+            <ul class="rules">
+                <li>Never use the terms "scaling", "treatment", "curing", or "diagnosis".</li>
+                <li>All services must be defined internally and externally as "cosmetic" and "preventative".</li>
+                <li>Franchisees must be trained to refuse service for mobile dentition or severe gingivitis.</li>
+            </ul>
+
+            <div class="data-card mt-8 bg-gray-50 border-t-0 border-l-4" style="border-color: var(--dark-navy);">
+                <h3 class="mt-0 mb-3" style="font-family: var(--sans); font-size: 1rem; color: var(--dark-navy); text-transform: none; letter-spacing: normal;">Draft Financial Performance Representation (Item 19)</h3>
+                <p class="text-sm opacity-80 italic leading-relaxed m-0">
+                    "The projections presented herein regarding the 'Non-Anesthetic Ultrasonic Dental Hygiene' service represent estimates based on a single operational mobile unit completing a standard 5-appointment daily route in the Omaha, Nebraska market. The projected 88% gross margin assumes a $65 average service price, an equipment amortization baseline of $1,200, and consumable costs not exceeding $5 per application. Actual results may vary based on franchisee route density, local demographic spending habits, and specific pricing strategies implemented."
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CLOSING SLIDE (Lead/Broker blend) -->
+<div class="closing-slide">
+    <div class="closing-title">Structure protects performance.</div>
+    <p style="margin: 0 auto; max-width: 500px; color: var(--dark-green); font-size: 1.1rem;">
+        Everything you need to evaluate the model. Nothing you don't.
+    </p>
+    <a href="https://franchising.hydrodog.com" class="closing-contact" style="text-decoration: none;">franchising.hydrodog.com</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p>Hydrodog HDHQ Franchise Development &nbsp;·&nbsp; Internal Reference Data &nbsp;·&nbsp; Confidential</p>
+</footer>
+
+<script>
+    // Tab Navigation Logic
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const el = document.getElementById(tab.dataset.target);
+            if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 100, behavior: 'smooth' });
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        });
+    });
+
+    window.addEventListener('scroll', () => {
+        const parts = ['part1','part2','part3','part4'];
+        let cur = 'part1';
+        parts.forEach(id => { 
+            const el = document.getElementById(id); 
+            if (el && el.getBoundingClientRect().top <= 120) cur = id; 
+        });
+        tabs.forEach(t => t.classList.toggle('active', t.dataset.target === cur));
+    }, { passive: true });
+
+    // Chart.js Configuration
+    const hdColors = {
+        darkGreen: '#3c4e39',
+        midGreen: '#94a582',
+        lightLime: '#e7efb9',
+        darkNavy: '#253d4e',
+        warmGray: '#d6d2c4'
+    };
+
+    const wrapLabel = (text) => {
+        if (text.length <= 16) return text;
+        const words = text.split(' ');
+        const lines = [];
+        let currentLine = '';
+        words.forEach(word => {
+            if ((currentLine + word).length > 16) {
+                if (currentLine) lines.push(currentLine.trim());
+                currentLine = word + ' ';
+            } else {
+                currentLine += word + ' ';
+            }
+        });
+        if (currentLine) lines.push(currentLine.trim());
+        return lines;
+    };
+
+    const wrapLabels = (labels) => labels.map(wrapLabel);
+
+    const commonFont = "'dm-sans', Arial, sans-serif";
+
+    const commonTooltipConfig = {
+        plugins: {
+            tooltip: {
+                backgroundColor: hdColors.darkNavy,
+                titleFont: { family: commonFont, size: 13 },
+                bodyFont: { family: commonFont, size: 13 },
+                padding: 12,
+                callbacks: {
+                    title: function(tooltipItems) {
+                        const item = tooltipItems[0];
+                        let label = item.chart.data.labels[item.dataIndex];
+                        return Array.isArray(label) ? label.join(' ') : label;
+                    }
+                }
+            },
+            legend: {
+                position: 'bottom',
+                labels: { font: { family: commonFont } }
+            }
+        },
+        maintainAspectRatio: false,
+        responsive: true
+    };
+
+    // 1. Market Share Chart
+    const ctxMarket = document.getElementById('marketShareChart').getContext('2d');
+    new Chart(ctxMarket, {
+        type: 'doughnut',
+        data: {
+            labels: wrapLabels(['Vet Clinics (Medical)', 'Standard Groomers', 'Untapped HDHQ Target']),
+            datasets: [{
+                data: [15, 10, 75],
+                backgroundColor: [hdColors.darkNavy, hdColors.warmGray, hdColors.midGreen],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            ...commonTooltipConfig,
+            cutout: '70%',
+            plugins: {
+                ...commonTooltipConfig.plugins,
+                legend: { position: 'right' }
+            }
+        }
+    });
+
+    // 2. ROI Chart
+    const ctxRoi = document.getElementById('roiChart').getContext('2d');
+    new Chart(ctxRoi, {
+        type: 'bar',
+        data: {
+            labels: wrapLabels(['Standard Full Grooming', 'Bio-Disruption Add-on']),
+            datasets: [{
+                label: 'Revenue per Minute ($)',
+                data: [1.66, 4.33],
+                backgroundColor: [hdColors.darkGreen, hdColors.midGreen],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            ...commonTooltipConfig,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { font: { family: commonFont }, callback: value => '$' + value },
+                    grid: { color: hdColors.warmGray + '40' }
+                },
+                x: {
+                    ticks: { font: { family: commonFont } },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // 3. Proforma Chart
+    const ctxProforma = document.getElementById('proformaChart').getContext('2d');
+    new Chart(ctxProforma, {
+        type: 'line',
+        data: {
+            labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'M11', 'M12'],
+            datasets: [
+                {
+                    label: 'Gross Revenue ($)',
+                    data: [780, 1040, 1300, 1560, 1820, 2080, 2340, 2600, 2600, 2600, 3120, 3120],
+                    borderColor: hdColors.darkNavy,
+                    backgroundColor: hdColors.darkNavy + '10',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: hdColors.darkNavy
+                },
+                {
+                    label: 'Costs ($)',
+                    data: [1260, 80, 100, 120, 140, 160, 180, 200, 200, 200, 240, 240],
+                    borderColor: hdColors.midGreen,
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.3,
+                    pointBackgroundColor: hdColors.midGreen
+                }
+            ]
+        },
+        options: {
+            ...commonTooltipConfig,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { font: { family: commonFont }, callback: value => '$' + value },
+                    grid: { color: hdColors.warmGray + '40' }
+                },
+                x: {
+                    ticks: { font: { family: commonFont } },
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    // 4. Value Gap Chart
+    const ctxGap = document.getElementById('valueGapChart').getContext('2d');
+    new Chart(ctxGap, {
+        type: 'bar',
+        data: {
+            labels: wrapLabels(['Vet Anesthetic Scaling', 'HDHQ Deep Wellness', 'HDHQ Bio-Disruption', 'Groomer Brushing']),
+            datasets: [{
+                label: 'Estimated Price ($)',
+                data: [550, 95, 65, 15],
+                backgroundColor: [hdColors.darkNavy, hdColors.darkGreen, hdColors.midGreen, hdColors.warmGray],
+                borderRadius: 4
+            }]
+        },
+        options: {
+            ...commonTooltipConfig,
+            indexAxis: 'y',
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: { font: { family: commonFont }, callback: value => '$' + value },
+                    grid: { color: hdColors.warmGray + '40' }
+                },
+                y: {
+                    ticks: { font: { family: commonFont } },
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                ...commonTooltipConfig.plugins,
+                legend: { display: false }
+            }
+        }
+    });
+</script>
+</body>
+</html>
